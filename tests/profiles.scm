@@ -521,6 +521,25 @@
            (manifest-entry-search-paths
             (package->manifest-entry mpl)))))
 
+(test-assert "package->manifest-entry, source in propagated inputs"
+  ;; See <https://codeberg.org/guix/guix/pulls/969>
+  (let ((p1 (dummy-package "pkg"))
+        (p2 (dummy-package "pkg"
+              (propagated-inputs
+               (list (package-source %bootstrap-guile)))))
+        (p3 (dummy-package "pkg"
+              (propagated-inputs
+               (list %bootstrap-guile))))
+        (package->manifest-entry-dependencies
+         (compose manifest-entry-dependencies package->manifest-entry)))
+    (and (equal?
+          (package->manifest-entry-dependencies p1)
+          (package->manifest-entry-dependencies p2))
+         (not
+          (equal?
+           (package->manifest-entry-dependencies p2)
+           (package->manifest-entry-dependencies p3))))))
+
 (test-assert "packages->manifest, no duplicates"
   (let ((expected
          (manifest
