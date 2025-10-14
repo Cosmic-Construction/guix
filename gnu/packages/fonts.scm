@@ -1260,6 +1260,29 @@ additional characters (mostly accented ones).  This package provides the
 OpenType variant of these fonts.")
     (license license:gfl1.0)))
 
+(define-public font-nerd-fonts-symbols-mono
+  (package
+    (name "font-nerd-fonts-symbols-mono")
+    (version "3.3.0")
+    (source
+     (origin
+       (method url-fetch)
+       (uri (string-append
+             "https://github.com/ryanoasis/nerd-fonts/releases/download/v"
+             version "/NerdFontsSymbolsOnly.zip"))
+       (sha256
+        (base32
+         "0h53ldrkydxaps4kv087k71xgmb40b1s2nv2kvxc4bvs3qy60y10"))))
+    (build-system font-build-system)
+    (home-page "https://www.nerdfonts.com/")
+    (synopsis "Nerd Fonts programming symbols")
+    (description
+     "This package provides symbol glyphs from the Nerd Fonts collection,
+including programming ligatures and icons useful for terminal applications and
+development environments.  These are distributed as pre-built fonts from the
+upstream project.")
+    (license license:expat)))
+
 (define-public font-new-computer-modern
   (package
     (name "font-new-computer-modern")
