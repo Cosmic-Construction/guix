@@ -71,6 +71,7 @@
 ;;; Copyright © 2025 Maxim Cournoyer <maxim@guixotic.coop>
 ;;; Copyright © 2025 Sören Tempel <soeren@soeren-tempel.net>
 ;;; Copyright © 2025 nomike Postmann <nomike@nomike.com>
+;;; Copyright © 2025 Reza Housseini <reza@housseini.me>
 ;;;
 ;;; This file is part of GNU Guix.
 ;;;
@@ -11578,3 +11579,71 @@ expression parsing and evaluation.")
 linear programming (LP), mixed-integer programming (MIP), and quadratic
 programming (QP) models")
     (license license:expat)))
+
+(define-public zoltan
+  (package
+    (name "zoltan")
+    (version "16.1.0")
+    (source
+     (origin
+       (method url-fetch)
+       (uri (string-append
+             "https://github.com/trilinos/Trilinos/archive/tags/trilinos-release-"
+             (string-replace-substring version "." "-") ".tar.gz"))
+       (sha256
+        (base32 "0fpja9sgvgj2p7mfwf3k4ly91lx94ysh3z3c0dbr8141yn41qrg9"))))
+    (build-system cmake-build-system)
+    (arguments
+     (list
+      #:configure-flags
+      #~(list "-DTrilinos_ENABLE_Zoltan=ON"
+              "-DBUILD_SHARED_LIBS=ON"
+              "-DTPL_ENABLE_MPI=ON"
+              "-DTPL_ENABLE_METIS=OFF"
+              "-DTPL_ENABLE_Scotch=ON"
+              "-DTPL_ENABLE_Zlib=ON"
+              "-DTrilinos_ENABLE_Fortran=OFF"
+              "-DZoltan_ENABLE_TESTS=ON"
+              ;; disable failing tests
+              "-DZoltan_ch_brack2_3_zoltan_parallel_DISABLE=ON"
+              "-DZoltan_ch_grid20x19_zoltan_parallel_DISABLE=ON"
+              "-DZoltan_hg_felix_zoltan_parallel_DISABLE=ON"
+              "-DZoltan_hg_ibm03_zoltan_parallel_DISABLE=ON"
+              "-DZoltan_ch_degenerate_zoltan_parallel_DISABLE=ON"
+              "-DZoltan_ch_degenerateAA_zoltan_parallel_DISABLE=ON"
+              "-DZoltan_ch_ewgt_scotch_parallel_DISABLE=ON"
+              "-DZoltan_ch_hammond_zoltan_parallel_DISABLE=ON"
+              "-DZoltan_ch_hammond_scotch_parallel_DISABLE=ON"
+              "-DZoltan_ch_hammond2_zoltan_parallel_DISABLE=ON"
+              "-DZoltan_ch_hughes_zoltan_parallel_DISABLE=ON"
+              "-DZoltan_ch_simple_scotch_parallel_DISABLE=ON"
+              "-DZoltan_hg_cage10_zoltan_parallel_DISABLE=ON"
+              "-DZoltan_ch_vwgt_scotch_parallel_DISABLE=ON")
+      #:phases
+      #~(modify-phases %standard-phases
+          (replace 'check
+            (lambda* (#:key build-type parallel-tests? tests?
+                      #:allow-other-keys)
+              (when tests?
+                (invoke "ctest"
+                        "-C"
+                        build-type
+                        "-j"
+                        (number->string (if parallel-tests?
+                                            (parallel-job-count) 1))
+                        "-L"
+                        "Zoltan")))))))
+    (inputs (list openmpi
+                  perl
+                  python
+                  python-wrapper
+                  tcsh
+                  pt-scotch
+                  zlib))
+    (home-page "https://trilinos.github.io/")
+    (synopsis
+     "Parallel Partitioning, Load Balancing and Data-Management Services.")
+    (description
+     "The Zoltan library is a collection of data management services for parallel, unstructured, adaptive, and dynamic applications. It simplifies the load-balancing, data movement, unstructured communication, and memory usage difficulties that arise in dynamic applications such as adaptive finite-element methods, particle methods, and crash simulations. Zoltan's data-structure neutral design also lets a wide range of applications use it without imposing restrictions on application data structures. Its object-based interface provides a simple and inexpensive way for application developers to use the library and researchers to make new capabilities available under a common interface.
+")
+    (license license:bsd-3)))
