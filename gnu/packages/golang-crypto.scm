@@ -1806,6 +1806,31 @@ implementations are described in \"Fast SHA-256 Implementations on Intel
 Architecture Processors\" by J. Guilford et al.")
     (license license:asl2.0)))
 
+(define-public go-github-com-mitchellh-hashstructure
+  (package
+    (name "go-github-com-mitchellh-hashstructure")
+    (version "2.0.2")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/mitchellh/hashstructure")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0yyr1igvyv7dzjxs9hbwk7qhshwxys0hq59sy2g2a46hjgi311iv"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/mitchellh/hashstructure"
+      #:unpack-path "github.com/mitchellh/hashstructure"))
+    (home-page "https://github.com/mitchellh/hashstructure")
+    (synopsis "Unique hash value for arbitrary values in Go")
+    (description
+     "This package is a Go library for creating a unique hash value for arbitrary
+values in Go.")
+    (license license:expat)))
+
 (define-public go-github-com-mr-tron-base58
   (package
     (name "go-github-com-mr-tron-base58")
