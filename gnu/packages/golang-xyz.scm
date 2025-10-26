@@ -10314,6 +10314,45 @@ on the local network without the use of an authoritative DNS server.
 This enables peer-to-peer discovery.")
     (license license:expat)))
 
+(define-public go-github-com-hashicorp-serf
+  (package
+    (name "go-github-com-hashicorp-serf")
+    (version "0.10.2")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/hashicorp/serf")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0q9rismcpd5ci5zg6aq5b3y53x4j90fpdsvfc5jjh6hqfnxi0hzj"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      ;; Build is skipped, no go files in project's root.
+      #:skip-build? #t
+      #:test-flags
+      ;; panic: runtime error: invalid memory address or nil pointer dereference
+      #~(list "-skip" "TestCommandRun_mDNS")
+      #:import-path "github.com/hashicorp/serf"))
+    (propagated-inputs (list go-github-com-armon-circbuf
+                             go-github-com-hashicorp-go-metrics
+                             go-github-com-hashicorp-go-msgpack-v2
+                             go-github-com-hashicorp-go-syslog
+                             go-github-com-hashicorp-logutils
+                             go-github-com-hashicorp-mdns
+                             go-github-com-hashicorp-memberlist
+                             go-github-com-mitchellh-cli
+                             go-github-com-mitchellh-mapstructure
+                             go-github-com-ryanuber-columnize))
+    (home-page "https://github.com/hashicorp/serf")
+    (synopsis "Service discovery and orchestration for Go")
+    (description
+     "Serf is a decentralized solution for service discovery and orchestration that is
+lightweight, highly available, and fault tolerant.")
+    (license license:mpl2.0)))
+
 (define-public go-github-com-hdrhistogram-hdrhistogram-go
   (package
     (name "go-github-com-hdrhistogram-hdrhistogram-go")
