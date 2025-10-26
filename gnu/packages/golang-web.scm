@@ -1626,6 +1626,37 @@ differentiate between installs of Mozilla software in @code{installs.ini} and
 @code{profiles.ini}.")
     (license license:expat)))
 
+(define-public go-github-com-buger-jsonparser
+  (package
+    (name "go-github-com-buger-jsonparser")
+    (version "1.1.1")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/buger/jsonparser")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0qv2lsh2biwxn927941gqiv5pqg7n4v58j0i536pjp7pr17pq7dp"))
+       (snippet
+        #~(begin (use-modules (guix build utils))
+                 (delete-file-recursively "benchmark")))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/buger/jsonparser"))
+    (home-page "https://github.com/buger/jsonparser")
+    (synopsis
+     "Alternative JSON parser for Go (10x times faster standard library)")
+    (description
+     "It does not require you to know the structure of the payload (eg.  create
+structs), and allows accessing fields by providing the path to them.  It is up
+to @@strong{10 times faster} than standard @@code{encoding/json} package
+(depending on payload size and usage), @@strong{allocates no memory}.  See
+benchmarks below.")
+    (license license:expat)))
+
 (define-public go-github-com-caddyserver-certmagic
   (package
     (name "go-github-com-caddyserver-certmagic")
