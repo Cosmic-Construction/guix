@@ -19629,6 +19629,81 @@ converting them to the @code{time.Duration} type.")
 implementation.")
     (license license:expat)))
 
+(define-public go-github-com-spdx-gordf
+  (package
+    (name "go-github-com-spdx-gordf")
+    (version "0.0.0-20250128162952-000978ccd6fb")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/spdx/gordf")
+             (commit (go-version->git-ref version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0almcq8p3sj0wbp3c276xdhva1imwnprvbd7klgfjnzlh11pllcw"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/spdx/gordf"
+      #:test-flags
+      #~(list "-vet=off"))) ;Go@1.24 forces vet, but tests are not ready yet.
+    (home-page "https://github.com/spdx/gordf")
+    (synopsis "RDF parser for Go")
+    (description
+     "This package provides a parser for RDF files linearized using
+RDF/XML format.  It is used to represent the rdf files in memory and write
+back in possibly different formats like json and xml.")
+    (license license:expat)))
+
+(define-public go-github-com-spdx-tools-golang
+  (package
+    (name "go-github-com-spdx-tools-golang")
+    (version "0.5.5")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/spdx/tools-golang")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0pdcwb6hvv5zr5k844knpcgbhnm0zgpwaacd5cjahb196q6xpgbw"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:tests? #f
+      #:skip-build? #t
+      #:import-path "github.com/spdx/tools-golang"))
+    (propagated-inputs (list go-github-com-anchore-go-struct-converter
+                             go-github-com-google-go-cmp
+                             go-github-com-spdx-gordf
+                             go-github-com-stretchr-testify
+                             go-sigs-k8s-io-yaml))
+    (home-page "https://github.com/spdx/tools-golang")
+    (synopsis "Go source package to work with SPDX files")
+    (description
+     "This source package is a collection of utilities intended to make it easier
+for Go programs to work with @acronym{System Package Data Exchange,SPDX} files.
+It currently works with files conformant to versions 2.1, 2.2 and 2.3 of the
+@url{https://spdx.dev/specifications,SPDX specification} and provides the
+following packages:
+
+@itemize
+@item spdx - in-memory data model for the sections of an SPDX document
+@item tagvalue - tag-value document reader and writer
+@item rdf - RDF document reader
+@item json - JSON document reader and writer
+@item yaml - YAML document reader and writer
+@item builder - builds empty SPDX document (with hashes) for directory contents
+@item idsearcher - searches for SPDX short-form IDs and builds an SPDX document
+@item licensediff - compares concluded licenses between files in two packages
+@item reporter - generates basic license count report from an SPDX document
+@item spdxlib - various utility functions for manipulating SPDX documents in memory
+@item utils - various utility functions that support the other tools-golang packages
+@end itemize")
+    (license  license:cc-by4.0)))
+
 (define-public go-github-com-spf13-afero
   (package
     (name "go-github-com-spf13-afero")
