@@ -12641,6 +12641,39 @@ processing.")
 aid data snapshotting.")
     (license license:isc)))
 
+(define-public go-github-com-kovidgoyal-dbus
+  (package
+    (name "go-github-com-kovidgoyal-dbus")
+    (version "0.0.0-20250519011319-e811c41c0bc1")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/kovidgoyal/dbus")
+             (commit "e811c41c0bc1")))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "11ysb00zhgqxa0fnrp4rrsgmlzxbyn044p1r7aqsdr4hig2r71xp"))))
+    (build-system go-build-system)
+    (arguments
+     (list #:import-path "github.com/kovidgoyal/dbus"
+           #:phases
+           #~(modify-phases %standard-phases
+               (replace 'check
+                 (lambda* (#:key tests? #:allow-other-keys)
+                   (when tests?
+                     ;; Skip tests that require D-Bus connections privileges.
+                     ;; This runs all pure unit tests for encoding, decoding,
+                     ;; variants, messages, and protocol handling.
+                     (invoke "go" "test" "github.com/kovidgoyal/dbus" "-v"
+                             "-skip" "TestSession|TestSystem|TestConnect|TestSend|TestExport|TestEmit|TestObject|TestHandler|TestAddAndRemoveMatch|TestStateCaching|TestInterceptors|TestCloseCancelsConnectionContext|Example")))))))
+    (home-page "https://github.com/kovidgoyal/dbus")
+    (synopsis "Native Golang bindings for D-Bus")
+    (description
+     "This package provides native Golang client bindings for the D-Bus message
+bus system.  This is a fork maintained by Kovid Goyal for use in Kitty.")
+    (license license:bsd-2)))
+
 (define-public go-github-com-kpango-fastime
   (package
     (name "go-github-com-kpango-fastime")
