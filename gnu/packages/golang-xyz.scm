@@ -22148,6 +22148,35 @@ utilities for cty Golang module.")
      "Package yaml can marshal and unmarshal cty values in YAML format.")
     (license license:asl2.0)))
 
+(define-public go-github-com-zeebo-xxh3
+  (package
+    (name "go-github-com-zeebo-xxh3")
+    (version "1.0.2")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/zeebo/xxh3")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1gy666r5v1d1n2cfig9plhyp7z09f06k6mr5lrf0mk6psk6bnwgi"))))
+    (build-system go-build-system)
+    (arguments
+     (list #:import-path "github.com/zeebo/xxh3"))
+    (native-inputs
+     (list go-github-com-zeebo-assert
+           go-github-com-mmcloughlin-avo
+           go-github-com-cespare-xxhash))
+    (propagated-inputs
+     (list go-github-com-klauspost-cpuid-v2))
+    (home-page "https://github.com/zeebo/xxh3")
+    (synopsis "XXH3 hash algorithm in Golang")
+    (description
+     "This package provides a port of the XXH3 hash algorithm to Golang.  XXH3
+is an extremely fast non-cryptographic hash algorithm.")
+    (license license:bsd-2)))
+
 (define-public go-github-com-zitadel-logging
   (package
     (name "go-github-com-zitadel-logging")
