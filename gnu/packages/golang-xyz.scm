@@ -15027,6 +15027,30 @@ to help free up more global locks to handle other tasks.")
 names.")
     (license license:asl2.0)))
 
+(define-public go-github-com-moby-profiles-apparmor
+  (package
+    (name "go-github-com-moby-profiles-apparmor")
+    (version "0.1.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/moby/profiles")
+             (commit (go-version->git-ref version
+                                          #:subdir "apparmor"))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1hgczgfxn41gyjljmfr1qaiql6k10xkbc5zpkd7vzj5l52lw7n13"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/moby/profiles/apparmor"
+      #:unpack-path "github.com/moby/profiles"))
+    (home-page "https://github.com/moby/profiles")
+    (synopsis #f)
+    (description #f)
+    (license license:asl2.0)))
+
 (define-public go-github-com-moby-profiles-seccomp
   (package
     (name "go-github-com-moby-profiles-seccomp")
