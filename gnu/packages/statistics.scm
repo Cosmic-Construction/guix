@@ -3590,7 +3590,10 @@ statistical summary in arrays and enumerables.")
                           ;; failed for 10th keyword liwork: dsyevr:liwork=1
                           "test_estimate"
                           "test_score_bnlearn"
-                          "test_score_manual")
+                          "test_score_manual"
+                          ;; FileNotFoundError in tearDown: removes missing
+                          ;; 'dog_problem.xml'.
+                          "test_get_edges")
                     " and not "))))
     (propagated-inputs (list python-daft
                              python-joblib
