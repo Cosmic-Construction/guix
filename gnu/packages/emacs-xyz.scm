@@ -691,38 +691,68 @@ e.g. emacs-geiser-guile for Guile.")
     (license license:bsd-3)))
 
 (define-public emacs-gptel
-  (package
-    (name "emacs-gptel")
-    (version "0.9.9")
-    (source (origin
-              (method git-fetch)
-              (uri (git-reference
-                    (url "https://github.com/karthink/gptel")
-                    (commit (string-append "v" version))))
-              (file-name (git-file-name name version))
-              (sha256
-               (base32
-                "00f391gaf0pnin6qncpnxl5yj0j089d1rdblwgv5cf3mkid9w8gj"))))
-    (build-system emacs-build-system)
-    (arguments
-     (list
-      #:phases
-      #~(modify-phases %standard-phases
-          (add-after 'unpack 'use-appropriate-curl
-            (lambda* (#:key inputs #:allow-other-keys)
-              (emacs-substitute-variables "gptel.el"
-                ("gptel-use-curl" (search-input-file inputs "/bin/curl"))))))))
-    (inputs (list curl))
-    (propagated-inputs (list emacs-compat emacs-transient))
-    (home-page "https://github.com/karthink/gptel")
-    (synopsis "GPTel is a simple ChatGPT client for Emacs")
-    (description
-     "GPTel is a simple ChatGPT asynchronous client for Emacs with no external
+  ;; This revision includes support for tests.
+  ;; TODO: Revert to usual next release.
+  (let ((commit "961d534c134ae3133f7dd2120dd643510c47c68f")
+        (revision "0"))
+    (package
+      (name "emacs-gptel")
+      (version (git-version "0.9.9" revision commit))
+      (source
+       (origin
+         (method git-fetch)
+         (uri (git-reference
+                (url "https://github.com/karthink/gptel")
+                (commit commit)))
+         (file-name (git-file-name name version))
+         (sha256
+          (base32
+           "0f0jan4nwyy21w1p42r905c6liydfgd02r9xn0f20qkfbxq258zb"))))
+      (build-system emacs-build-system)
+      (arguments
+       (list
+        #:test-command #~(list "make" "-C" "test" "test")
+        #:phases
+        #~(modify-phases %standard-phases
+            (add-after 'unpack 'unpack-tests
+              (lambda _
+                (copy-recursively #$(this-package-native-input "gptel-test")
+                                  "test")
+                (invoke "chmod" "--recursive" "u+w" "test")))
+            ;; gptel-pkg.el produces an error during the check phase.
+            (add-before 'check 'rename-pkg
+              (lambda _ (rename-file "gptel-pkg.el" "gptel-pkg.el_")))
+            (add-after 'check 'rename-pkg-back
+              (lambda _ (rename-file "gptel-pkg.el_" "gptel-pkg.el")))
+            (add-after 'unpack 'use-appropriate-curl
+              (lambda* (#:key inputs #:allow-other-keys)
+                (substitute* "gptel-openai.el"
+                  (("defvar gptel-use-curl")
+                   (string-append "defvar gptel-use-curl \""
+                                  (search-input-file inputs "/bin/curl")
+                                  "\""))))))))
+      (inputs (list curl))
+      (propagated-inputs (list emacs-compat emacs-transient))
+      (native-inputs
+       (list
+        (origin
+          (method git-fetch)
+          (uri (git-reference
+                 (url "https://github.com/karthink/gptel-test")
+                 (commit "5f5275c32ed240a03f38d9edef26d920d4535a41")))
+          (file-name "gptel-test")
+          (sha256
+           (base32
+            "0sd1y1m5abfqcm5v9x86xmnnx8ab82bfd0m3cgq9ycszxdf7gf3v")))))
+      (home-page "https://github.com/karthink/gptel")
+      (synopsis "GPTel is a simple ChatGPT client for Emacs")
+      (description
+       "GPTel is a simple ChatGPT asynchronous client for Emacs with no external
 dependencies.  It can interact with ChatGPT from any Emacs buffer with ChatGPT
 responses encoded in Markdown or Org markup.  It supports conversations, not
 just one-off queries and multiple independent sessions.  It requires an OpenAI
 API key.")
-    (license license:gpl3+)))
+      (license license:gpl3+))))
 
 (define-public emacs-gptel-prompts
   ;; No releases.
