@@ -1535,6 +1535,8 @@ also includes the druntime and phobos libraries."
   (make-gdc gcc-10 #:frontend-version "2.076.2"))
 (define-public gdc-11
   (make-gdc gcc-11 #:frontend-version "2.076.2"))
+(define-public gdc-12
+  (make-gdc gcc-12 gdc-11 #:frontend-version "2.100.2"))
 (define-public gdc-14
   (make-gdc gcc-14 gdc-11 #:frontend-version "2.108.1"))
 (define-public gdc gdc-14)
